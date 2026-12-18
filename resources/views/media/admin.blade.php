@@ -5,7 +5,7 @@
 @section('content')
 <div class="space-y-8">
     <!-- 1. Master Data Berita & Artikel (Full Width) -->
-    <div id="kelola-berita" class="media-card rounded-2xl bg-white border border-slate-200 scroll-mt-20">
+    <div id="kelola-berita" data-count="{{ count($posts) }}" class="media-card rounded-2xl bg-white border border-slate-200 scroll-mt-20">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar Berita & Artikel</h2>
@@ -68,7 +68,7 @@
     </div>
 
     <!-- 2. Master Data Galeri TMS (Full Width) -->
-    <div id="kelola-galeri" class="media-card rounded-2xl bg-white border border-slate-200 overflow-hidden scroll-mt-20">
+    <div id="kelola-galeri" data-count="{{ count($gallery) }}" class="media-card rounded-2xl bg-white border border-slate-200 overflow-hidden scroll-mt-20">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar Foto Galeri TMS</h2>
@@ -104,7 +104,7 @@
     </div>
 
     <!-- 3. Master Data Portal TMS (Full Width) -->
-    <div id="kelola-portal" class="media-card rounded-2xl bg-white border border-slate-200 scroll-mt-20">
+    <div id="kelola-portal" data-count="{{ count($portals) }}" class="media-card rounded-2xl bg-white border border-slate-200 scroll-mt-20">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar Portal TMS</h2>
@@ -261,11 +261,11 @@
     </div>
 
     <!-- 5. Master Data User (Full Width) -->
-    <div id="kelola-user" class="media-card rounded-2xl bg-white border border-slate-200 overflow-hidden scroll-mt-20">
+    <div id="kelola-user" data-count="{{ $users->total() }}" class="media-card rounded-2xl bg-white border border-slate-200 overflow-hidden scroll-mt-20">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <h2 class="text-sm font-extrabold text-slate-900">Daftar User Media TMS</h2>
-                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ count($users) }} User</span>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{{ $users->total() }} User</span>
             </div>
             <button type="button" onclick="openModal('userModal')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">
                 <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -295,6 +295,11 @@
                 </div>
             @endforeach
         </div>
+        @if($users->hasPages())
+            <div class="px-5 py-3.5 border-t border-slate-200">
+                {{ $users->fragment('kelola-user')->links() }}
+            </div>
+        @endif
     </div>
 </div>
 

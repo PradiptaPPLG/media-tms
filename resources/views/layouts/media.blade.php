@@ -36,6 +36,25 @@
         html.dark .text-slate-500,
         html.dark .text-slate-400 { color: #a1a1aa !important; }
         html.dark input, html.dark select, html.dark textarea { background-color: #18191a !important; color: #f4f4f5 !important; border-color: #3e4042 !important; }
+        /* Skeleton Shine */
+        .skeleton-shine {
+            position: relative;
+            overflow: hidden;
+            background-color: #e2e8f0;
+        }
+        html.dark .skeleton-shine { background-color: #2f3031; }
+        .skeleton-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+            animation: tmsShimmer 1.2s infinite;
+        }
+        html.dark .skeleton-shine::after {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+        @keyframes tmsShimmer { 100% { transform: translateX(100%); } }
         /* Hide Google Translate top banner */
         .goog-te-banner-frame.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
         body { top: 0px !important; }
@@ -153,8 +172,19 @@
         </div>
     @endif
 
-    <main class="flex-1">
-        @yield('content')
+    <main class="flex-1 relative">
+        <!-- Skeleton Loading Overlay -->
+        <div id="pageSkeleton" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 transition-opacity duration-300">
+            <div class="w-full h-64 sm:h-80 rounded-2xl skeleton-shine"></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="h-44 rounded-2xl skeleton-shine"></div>
+                <div class="h-44 rounded-2xl skeleton-shine"></div>
+                <div class="h-44 rounded-2xl skeleton-shine"></div>
+            </div>
+        </div>
+        <div id="pageContent" class="hidden">
+            @yield('content')
+        </div>
     </main>
 
     <footer class="relative bg-slate-900 text-slate-300 mt-16 border-t-4 border-red-600">
@@ -262,6 +292,12 @@
 
     <script>
         lucide.createIcons();
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('pageSkeleton')?.classList.add('hidden');
+                document.getElementById('pageContent')?.classList.remove('hidden');
+            }, 140);
+        });
         function syncMediaThemeIcon() {
             const isDark = document.documentElement.classList.contains('dark');
             document.getElementById('mediaMoon')?.classList.toggle('hidden', isDark);

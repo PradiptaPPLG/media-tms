@@ -244,7 +244,7 @@ class MediaController extends Controller
         $gallery = $this->getGallery();
         $portals = $this->getPortals();
         $about = $this->getAbout();
-        $users = User::orderBy('role')->orderBy('name')->get();
+        $users = User::orderBy('role')->orderBy('name')->paginate(10);
         return view('media.admin', compact('posts', 'gallery', 'portals', 'about', 'users'));
     }
 
