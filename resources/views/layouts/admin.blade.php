@@ -57,23 +57,23 @@
 
             <nav class="py-4 space-y-0.5">
                 <div class="px-6 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kelola Konten Media</div>
-                <a href="#kelola-berita" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] bg-red-50 text-red-600 font-semibold border-l-4 border-red-600">
+                <a href="#kelola-berita" class="admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] bg-red-50 text-red-600 font-semibold border-l-4 border-red-600">
                     <i data-lucide="newspaper" class="w-4 h-4 shrink-0"></i>
                     <span>Berita & Artikel</span>
                 </a>
-                <a href="#kelola-galeri" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                <a href="#kelola-galeri" class="admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
                     <i data-lucide="images" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     <span>Galeri TMS</span>
                 </a>
-                <a href="#kelola-portal" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                <a href="#kelola-portal" class="admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
                     <i data-lucide="layout-grid" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     <span>Portal TMS</span>
                 </a>
-                <a href="#kelola-tentang" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                <a href="#kelola-tentang" class="admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
                     <i data-lucide="info" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     <span>Tentang TMS</span>
                 </a>
-                <a href="#kelola-user" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                <a href="#kelola-user" class="admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
                     <i data-lucide="users" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     <span>Data User</span>
                 </a>
@@ -154,6 +154,36 @@
             syncAdminTheme();
         }
         syncAdminTheme();
+
+        function activateAdminTab(targetId) {
+            const sections = ['#kelola-berita', '#kelola-galeri', '#kelola-portal', '#kelola-tentang', '#kelola-user'];
+            if (!sections.includes(targetId)) targetId = '#kelola-berita';
+
+            sections.forEach(sel => {
+                const el = document.querySelector(sel);
+                if (el) el.classList.toggle('hidden', sel !== targetId);
+            });
+
+            document.querySelectorAll('.admin-nav-link').forEach(el => {
+                const isActive = el.getAttribute('href') === targetId;
+                el.className = isActive
+                    ? 'admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] bg-red-50 text-red-600 font-semibold border-l-4 border-red-600'
+                    : 'admin-nav-link flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent';
+            });
+
+            localStorage.setItem('media_admin_active_tab', targetId);
+        }
+
+        document.querySelectorAll('.admin-nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('href');
+                history.replaceState(null, '', target);
+                activateAdminTab(target);
+            });
+        });
+
+        activateAdminTab(window.location.hash || localStorage.getItem('media_admin_active_tab') || '#kelola-berita');
     </script>
 </body>
 </html>
