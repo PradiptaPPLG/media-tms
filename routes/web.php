@@ -29,4 +29,6 @@ Route::middleware('auth')->prefix('admin/media')->name('media.admin.')->group(fu
     Route::post('/about', [MediaController::class, 'updateAbout'])->name('about.update');
     Route::post('/programs', [MediaController::class, 'storePrograms'])->name('programs.store');
     Route::delete('/programs/{id}', [MediaController::class, 'destroyProgram'])->name('programs.destroy');
+    Route::post('/banner', [MediaController::class, 'storeBanner'])->name('banner.store');
+    Route::delete('/banner', [MediaController::class, 'destroyBanner'])->name('banner.destroy');
 });

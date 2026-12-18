@@ -244,8 +244,10 @@ class MediaController extends Controller
         $gallery = $this->getGallery();
         $portals = $this->getPortals();
         $about = $this->getAbout();
+        $bannerFile = storage_path('app/media_sidebar_banner.json');
+        $sidebarBanner = file_exists($bannerFile) ? (json_decode(file_get_contents($bannerFile), true) ?: []) : [];
         $users = User::orderBy('role')->orderBy('name')->paginate(10);
-        return view('media.admin', compact('posts', 'gallery', 'portals', 'about', 'users'));
+        return view('media.admin', compact('posts', 'gallery', 'portals', 'about', 'sidebarBanner', 'users'));
     }
 
     public function storeUser(Request $request)
@@ -407,6 +409,48 @@ class MediaController extends Controller
         file_put_contents($this->aboutFile, json_encode($about, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         return back()->with('success', 'Program berhasil dihapus.');
+    }
+
+    public function storeBanner(Request $request)
+    {
+        $this->ensureAdmin();
+        $data = $request->validate([
+            'title' => 'nullable|string|max:80',
+            'subtitle' => 'nullable|string|max:120',
+            'cropped_image' => 'nullable|string',
+        ]);
+
+        $bannerFile = storage_path('app/media_sidebar_banner.json');
+        $banner = file_exists($bannerFile) ? (json_decode(file_get_contents($bannerFile), true) ?: []) : [];
+        $existingImage = $banner['image'] ?? null;
+
+        if (!empty($data['cropped_image']) && str_starts_with($data['cropped_image'], 'data:image/')) {
+            $dir = public_path('uploads/sidebar-banners');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $parts = explode(',', $data['cropped_image'], 2);
+            $decoded = base64_decode($parts[1] ?? '');
+            if ($decoded !== false) {
+                $filename = 'media_admin_' . time() . '.jpg';
+                file_put_contents($dir . DIRECTORY_SEPARATOR . $filename, $decoded);
+                $existingImage = 'uploads/sidebar-banners/' . $filename;
+            }
+        }
+
+        file_put_contents($bannerFile, json_encode([
+            'image' => $existingImage,
+            'title' => $data['title'] ?? '',
+            'subtitle' => $data['subtitle'] ?? '',
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        return back()->with('success', 'Banner sidebar berhasil disimpan.');
+    }
+
+    public function destroyBanner()
+    {
+        $this->ensureAdmin();
+        $bannerFile = storage_path('app/media_sidebar_banner.json');
+        if (file_exists($bannerFile)) @unlink($bannerFile);
+        return back()->with('success', 'Banner sidebar berhasil dihapus (kembali ke default).');
     }
 
     public function storePost(Request $request)

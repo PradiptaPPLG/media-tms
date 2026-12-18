@@ -301,7 +301,93 @@
             </div>
         @endif
     </div>
+
+    <!-- 6. Banner Sidebar (Full Width) -->
+    <div id="kelola-banner" data-count="1" class="media-card rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
+        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Pengaturan Banner Sidebar</h2>
+                <p class="text-[11px] text-slate-500">Tampil di bawah logo pada sidebar Admin (kosongkan/reset untuk tampilan default).</p>
+            </div>
+            @if(!empty($sidebarBanner['image']) || !empty($sidebarBanner['title']))
+                <form action="{{ route('media.admin.banner.destroy') }}" method="POST" onsubmit="return confirm('Hapus banner sidebar?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold cursor-pointer">
+                        Reset ke Default
+                    </button>
+                </form>
+            @endif
+        </div>
+
+        <form action="{{ route('media.admin.banner.store') }}" method="POST" class="space-y-4 max-w-lg">
+            @csrf
+            <input type="hidden" name="cropped_image" id="sbCroppedInput">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Gambar Banner (Rasio 16:7)</label>
+                <input type="file" accept="image/*" onchange="openSbCropper(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-600 cursor-pointer">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Title</label>
+                    <input type="text" name="title" value="{{ $sidebarBanner['title'] ?? '' }}" placeholder="Selamat Datang" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Sub Title</label>
+                    <input type="text" name="subtitle" value="{{ $sidebarBanner['subtitle'] ?? '' }}" placeholder="Semangat, Tetap Produktif" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                </div>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">
+                Simpan Banner Sidebar
+            </button>
+        </form>
+    </div>
 </div>
+
+<!-- Modal Crop Banner Sidebar (16:7) -->
+<div id="sbCropperModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-5">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+            <h3 class="text-sm font-extrabold text-slate-900">Crop Banner Sidebar (16:7)</h3>
+            <button type="button" onclick="closeSbCropper()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div class="w-full max-h-80 overflow-hidden bg-slate-900 rounded-xl">
+            <img id="sbCropperImage" src="" alt="" class="max-w-full block">
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+            <button type="button" onclick="closeSbCropper()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Batal</button>
+            <button type="button" onclick="applySbCrop()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer">OK, Terapkan</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let sbCropper = null;
+    function openSbCropper(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById('sbCropperImage');
+            img.src = e.target.result;
+            openModal('sbCropperModal');
+            if (sbCropper) sbCropper.destroy();
+            sbCropper = new Cropper(img, { aspectRatio: 16 / 7, viewMode: 1, autoCropArea: 1 });
+        };
+        reader.readAsDataURL(file);
+    }
+    function closeSbCropper() {
+        closeModal('sbCropperModal');
+        if (sbCropper) { sbCropper.destroy(); sbCropper = null; }
+    }
+    function applySbCrop() {
+        if (!sbCropper) return;
+        document.getElementById('sbCroppedInput').value = sbCropper.getCroppedCanvas({ width: 512, height: 224 }).toDataURL('image/jpeg', 0.88);
+        closeSbCropper();
+    }
+</script>
 
 <!-- Modal Tambah / Edit Berita -->
 <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
