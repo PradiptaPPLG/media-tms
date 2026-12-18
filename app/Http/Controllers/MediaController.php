@@ -455,6 +455,7 @@ class MediaController extends Controller
 
     public function storePost(Request $request)
     {
+        $this->ensureAdmin();
         $data = $request->validate([
             'title' => 'required|string|max:200',
             'category' => 'required|string|max:60',
@@ -521,6 +522,7 @@ class MediaController extends Controller
 
     public function destroyPost(int $id)
     {
+        $this->ensureAdmin();
         $posts = array_values(array_filter($this->getPosts(), fn ($p) => (int) $p['id'] !== $id));
         file_put_contents($this->postsFile, json_encode($posts, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
         return back()->with('success', 'Artikel berhasil dihapus.');
@@ -533,7 +535,7 @@ class MediaController extends Controller
             'title' => 'required|string|max:150',
             'category' => 'required|string|max:60',
             'image' => 'nullable|string|max:2000',
-            'photos.*' => 'nullable|image|max:5120',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120',
         ]);
 
         $images = [];
@@ -543,7 +545,8 @@ class MediaController extends Controller
                 mkdir($dir, 0755, true);
             }
             foreach ($request->file('photos') as $idx => $file) {
-                $filename = 'gal_' . time() . '_' . $idx . '.' . $file->getClientOriginalExtension();
+                $safeExt = $file->extension() ?: 'jpg';
+                $filename = 'gal_' . time() . '_' . $idx . '.' . $safeExt;
                 $file->move($dir, $filename);
                 $images[] = asset('uploads/gallery/' . $filename);
             }
@@ -579,6 +582,7 @@ class MediaController extends Controller
 
     public function destroyGallery(int $id)
     {
+        $this->ensureAdmin();
         $items = array_values(array_filter($this->getGallery(), fn ($g) => (int) $g['id'] !== $id));
         file_put_contents($this->galleryFile, json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
         return back()->with('success', 'Foto galeri berhasil dihapus.');
