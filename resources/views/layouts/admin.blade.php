@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Panel Admin') — MEDIA TMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @media (min-width: 768px) {
+            html.sidebar-collapsed #desktopSidebar { transform: translateX(-100%); }
+            html.sidebar-collapsed #mainContentWrapper { padding-left: 0 !important; }
+        }
+        html.dark body,
+        html.dark #mainContentWrapper,
+        html.dark .bg-slate-50 { background-color: #18191a !important; color: #f4f4f5 !important; }
+        html.dark aside,
+        html.dark header,
+        html.dark .media-card,
+        html.dark .bg-white { background-color: #242526 !important; border-color: #3a3b3c !important; color: #f4f4f5 !important; }
+        html.dark .bg-slate-100 { background-color: #3a3b3c !important; }
+        html.dark .border-slate-200,
+        html.dark .border-slate-100 { border-color: #3a3b3c !important; }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 { color: #f4f4f5 !important; }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 { color: #d4d4d8 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #a1a1aa !important; }
+        html.dark input, html.dark select, html.dark textarea { background-color: #18191a !important; color: #f4f4f5 !important; border-color: #3e4042 !important; }
+    </style>
+    <script>
+        if (localStorage.getItem('media_admin_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+        if (localStorage.getItem('media_tms_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+    <!-- Desktop Left Sidebar -->
+    <aside id="desktopSidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between z-30 overflow-y-auto transition-transform duration-300 ease-in-out">
+        <div>
+            <div class="h-16 flex items-center px-6 border-b border-slate-100 gap-3">
+                <img src="{{ asset('images/tms-logo.webp') }}" alt="TMS Logo" class="w-9 h-9 rounded-full object-contain bg-white p-0.5 border border-slate-200 shrink-0">
+                <div>
+                    <div class="font-black text-sm tracking-tight text-slate-900 flex items-center gap-1.5">
+                        <span>MEDIA TMS</span>
+                        <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-red-50 text-red-600 border border-red-200">CMS</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-medium">PT. Teknologi Multi Sistem</div>
+                </div>
+            </div>
+
+            <nav class="py-4 space-y-0.5">
+                <div class="px-6 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kelola Konten Media</div>
+                <a href="#kelola-berita" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] bg-red-50 text-red-600 font-semibold border-l-4 border-red-600">
+                    <i data-lucide="newspaper" class="w-4 h-4 shrink-0"></i>
+                    <span>Berita & Artikel</span>
+                </a>
+                <a href="#kelola-galeri" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                    <i data-lucide="images" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Galeri TMS</span>
+                </a>
+                <a href="#kelola-portal" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                    <i data-lucide="layout-grid" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Portal TMS</span>
+                </a>
+                <a href="#kelola-tentang" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Tentang TMS</span>
+                </a>
+                <a href="#kelola-user" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Data User</span>
+                </a>
+
+                <div class="px-6 pt-4 pb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Publik</div>
+                <a href="{{ route('media.home') }}" class="flex items-center gap-2.5 px-6 py-2.5 text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium border-l-4 border-transparent">
+                    <i data-lucide="globe" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    <span>Lihat Beranda Web</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div id="mainContentWrapper" class="md:pl-64 flex flex-col min-h-screen transition-[padding] duration-300 ease-in-out">
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleDesktopSidebar()" class="hidden md:flex w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-700 items-center justify-center shrink-0 cursor-pointer" title="Sembunyikan / Tampilkan Sidebar">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">@yield('page_title', 'Panel Admin Media TMS')</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block truncate">@yield('page_subtitle', 'Kelola Berita, Galeri Multi-Slide, dan Data User')</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="toggleAdminTheme()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-700 flex items-center justify-center transition cursor-pointer" title="Ganti Tema">
+                    <i data-lucide="moon" id="adminMoon" class="w-4 h-4"></i>
+                    <i data-lucide="sun" id="adminSun" class="w-4 h-4 hidden text-amber-400"></i>
+                </button>
+                <div class="flex items-center gap-2.5 pl-2.5 sm:border-l border-slate-200">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'AD', 0, 2)) }}
+                    </div>
+                    <div class="hidden sm:block text-left">
+                        <div class="text-xs font-bold text-slate-800 leading-tight uppercase">{{ auth()->user()->name ?? 'Admin' }}</div>
+                        <div class="text-[10px] font-semibold text-red-600 uppercase">ADMIN MEDIA</div>
+                    </div>
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-9 h-9 rounded-xl hover:bg-red-50 text-slate-500 hover:text-red-600 flex items-center justify-center transition cursor-pointer" title="Keluar">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        @if(session('success'))
+            <div class="px-4 sm:px-6 lg:px-8 pt-4 max-w-7xl w-full mx-auto">
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            </div>
+        @endif
+
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            @yield('content')
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        function toggleDesktopSidebar() {
+            const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('media_admin_sidebar_collapsed', collapsed ? '1' : '0');
+        }
+        function syncAdminTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('adminMoon')?.classList.toggle('hidden', isDark);
+            document.getElementById('adminSun')?.classList.toggle('hidden', !isDark);
+        }
+        function toggleAdminTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('media_tms_theme', isDark ? 'dark' : 'light');
+            syncAdminTheme();
+        }
+        syncAdminTheme();
+    </script>
+</body>
+</html>
